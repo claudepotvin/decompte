@@ -1,0 +1,345 @@
+﻿<!DOCTYPE html>
+<!-- DÉCOMPTE ANNUEL
+2026.12.30
+Copyright (C) 2026, 30 déc. - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
+# Assistance à la programmation réalisée avec un robot conversationnel (Microsoft Copilot)
+Lien fonctionnel : https://claudepotvin.github.io/decompte/
+Sources : https://github.com/claudepotvin/decmpte 
+
+Cette appli affiche un décompte de minutes et de secondes restants avant la nouvelle année.
+
+*******************************************************
+LICENCE
+Copyright (C) 2026, Dec. 30 - Claude Potvin (https://www.linkedin.com/in/claude-potvin-b506a471/)
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see &lt;https://www.gnu.org/licenses/&gt;.
+
+
+Note pour les francophones : Pour des raisons légales, cette licence n'est pour le moment disponible qu'en anglais.
+
+***********************************************************
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compte à rebours du Nouvel An</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #080b19;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+  }
+
+  .ecran {
+    min-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .annee {
+    font-size: clamp(2rem, 5vw, 4rem);
+    color: #f6d778;
+    margin-bottom: 25px;
+  }
+
+  .horloge {
+    font-size: clamp(2rem, 6vw, 5rem);
+    margin-bottom: 20px;
+  }
+
+  .minutes {
+    font-family: Jokerman, cursive;
+    font-size: clamp(3rem, 11vw, 120px);
+    color: rgb(148, 206, 80);
+  }
+
+  .secondes {
+    font-family: Jokerman, cursive;
+    font-size: clamp(5rem, 22vw, 250px);
+    font-weight: bold;
+    font-style: italic;
+    line-height: 1.2;
+  }
+
+  .rouge {
+    color: rgb(255, 0, 0);
+    font-size: clamp(6rem, 28vw, 350px);
+  }
+
+  .jaune { color: rgb(255, 255, 0); }
+  .blanc { color: rgb(243, 242, 241); }
+  .vert { color: rgb(148, 206, 80); }
+
+  .message {
+    font-family: Jokerman, cursive;
+    font-size: clamp(2.5rem, 9vw, 100px);
+    color: #ffe16b;
+  }
+
+  .cache { display: none; }
+
+  button {
+    background: #283c70;
+    color: white;
+    border: 1px solid #7285b3;
+    border-radius: 8px;
+    padding: 12px 20px;
+    margin: 6px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  button:hover { background: #405a98; }
+  button:focus-visible { outline: 3px solid #ffdf69; }
+
+  .commandes { padding: 15px; }
+  .info { color: #bfc8df; font-size: 14px; }
+
+  #celebration h1 {
+    font-size: clamp(3rem, 10vw, 110px);
+    color: #ffe16b;
+  }
+  /* Écran du compte à rebours */
+#compte {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  padding: 0;
+}
+
+/* Année et heure en haut à droite */
+.coin-superieur {
+  position: absolute;
+  top: 30px;
+  right: 40px;
+  text-align: right;
+}
+
+.coin-superieur .annee {
+  font-size: clamp(2rem, 4vw, 4rem);
+  margin: 0 0 8px 0;
+  color: #f6d778;
+}
+
+.coin-superieur .horloge {
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  margin: 0;
+  color: white;
+}
+
+/* Minutes et secondes au centre exact */
+.centre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.centre .minutes,
+.centre .secondes,
+.centre .message {
+  margin: 0;
+}
+
+/* Masquer les commandes en mode plein écran */
+:fullscreen .commandes {
+  display: none;
+}
+</style>
+
+
+</head>
+
+<body>
+
+<main>
+<section id="compte" class="ecran">
+  <div class="coin-superieur">
+    <div id="annee" class="annee"></div>
+    <div id="horloge" class="horloge">--:--:--</div>
+  </div>
+
+  <div class="centre">
+    <div id="minutes" class="minutes"></div>
+    <div id="secondes" class="secondes"></div>
+    <div id="message" class="message"></div>
+  </div>
+</section>
+
+  <section id="celebration" class="ecran cache">
+    <h1>Bonne année <span id="nouvelleAnnee"></span> !</h1>
+    <p class="message">🎉 🎆 🥂 🎆 🎉</p>
+  </section>
+</main>
+
+<div class="commandes">
+  <button type="button" id="pleinEcran">Plein écran</button>
+  <button type="button" id="recommencer">Recommencer</button>
+  <button type="button" id="test">Tester les 70 dernières secondes</button>
+  <p class="info" id="information"></p>
+</div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const compte = $("compte");
+const celebration = $("celebration");
+const annee = $("annee");
+const horloge = $("horloge");
+const minutes = $("minutes");
+const secondes = $("secondes");
+const message = $("message");
+const information = $("information");
+
+let cible;
+let modeTest = false;
+let termine = false;
+
+function prochainNouvelAn() {
+  const maintenant = new Date();
+  return new Date(
+    maintenant.getFullYear() + 1, 0, 1, 0, 0, 0, 0
+  );
+}
+
+function initialiser(test = false) {
+  modeTest = test;
+  termine = false;
+
+  // Déterminer automatiquement l'année à célébrer
+  const anneeNouvelAn = new Date().getFullYear() + 1;
+
+  // Date cible du compte à rebours
+  cible = test
+    ? new Date(Date.now() + 70000)
+    : new Date(anneeNouvelAn, 0, 1, 0, 0, 0, 0);
+
+  compte.classList.remove("cache");
+  celebration.classList.add("cache");
+
+
+// Pendant le décompte : année actuelle
+annee.textContent = new Date().getFullYear() + "";
+
+// À la fin : année à venir
+$("nouvelleAnnee").textContent = anneeNouvelAn;
+
+  information.textContent = test
+    ? "Mode test : compte à rebours de 70 secondes."
+    : "Compte à rebours jusqu'au 1er janvier à 00:00:00.";
+
+  actualiser();
+}
+
+function vider() {
+  horloge.textContent = "";
+  minutes.textContent = "";
+  secondes.textContent = "";
+  message.textContent = "";
+  secondes.className = "secondes";
+  minutes.className = "minutes";
+}
+
+function actualiser() {
+  if (termine) return;
+
+  const maintenant = new Date();
+  const restantMs = cible.getTime() - maintenant.getTime();
+
+  if (restantMs <= 0) {
+    terminer();
+    return;
+  }
+
+  // Arrondi supérieur pour afficher 1 jusqu'à minuit.
+  const compteSec = Math.ceil(restantMs / 1000);
+  const compteMin = Math.ceil(compteSec / 60);
+
+  vider();
+
+  if (compteSec > 65) {
+    const heure = maintenant.toLocaleTimeString("fr-CA", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    });
+
+    horloge.textContent = heure;
+    minutes.textContent = compteMin + " min";
+
+    minutes.classList.add(
+      compteSec > 300 ? "vert" : "blanc"
+    );
+
+  } else if (compteSec > 60) {
+    secondes.classList.add("jaune");
+    secondes.style.fontSize = "";
+    secondes.textContent = "Prêt?";
+
+  } else if (compteSec > 10) {
+    secondes.classList.add("jaune");
+    secondes.textContent = compteSec;
+
+  } else {
+    secondes.classList.add("rouge");
+    secondes.textContent = compteSec;
+  }
+}
+
+function terminer() {
+  termine = true;
+  compte.classList.add("cache");
+  celebration.classList.remove("cache");
+  information.textContent = modeTest
+    ? "Test terminé."
+    : "Bonne année !";
+}
+
+$("pleinEcran").addEventListener("click", async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (erreur) {
+    information.textContent =
+      "Le plein écran n'est pas disponible dans cet aperçu.";
+  }
+});
+
+$("recommencer").addEventListener("click", () => initialiser(false));
+$("test").addEventListener("click", () => initialiser(true));
+
+// Vérification dix fois par seconde.
+setInterval(actualiser, 100);
+
+initialiser(false);
+</script>
+</body>
+</html>
